@@ -9,7 +9,7 @@ const Notices = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!content.trim()) return;
-        addNotice({ content });
+        addNotice(content);
         setContent('');
     };
 
@@ -57,7 +57,7 @@ const Notices = () => {
                                 <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '2rem' }}>No notices posted.</p>
                             ) : (
                                 notices.slice().reverse().map((notice) => (
-                                    <div key={notice.id} style={{
+                                    <div key={notice._id} style={{
                                         background: '#f8fafc',
                                         padding: '1rem',
                                         borderRadius: 'var(--radius-md)',
@@ -74,7 +74,7 @@ const Notices = () => {
                                             </p>
                                         </div>
                                         <button
-                                            onClick={() => deleteNotice(notice.id)}
+                                            onClick={() => deleteNotice(notice._id)}
                                             style={{ color: 'var(--text-secondary)', padding: '0.25rem', cursor: 'pointer' }}
                                             title="Delete"
                                         >

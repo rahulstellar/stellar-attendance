@@ -3,7 +3,8 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { authAPI } from '../services/api';
-import { LogOut, LayoutDashboard, FileText, Users, Bell, BookOpen, BarChart3, Calendar, Moon, Sun, Lock, X, Menu } from 'lucide-react';
+import { LogOut, LayoutDashboard, FileText, Users, Bell, BarChart3, Calendar, Moon, Sun, Lock, X, Menu } from 'lucide-react';
+import logo from '../assets/logo/logo.png';
 
 const Layout = () => {
     const { user, logout } = useAuth();
@@ -77,14 +78,16 @@ const Layout = () => {
             {/* Mobile Header */}
             <div className="mobile-header">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <div className="brand-icon" style={{ width: '32px', height: '32px' }}>
-                        <BookOpen size={18} color="white" />
-                    </div>
-                    <span className="brand-text" style={{ fontSize: '1.1rem', color: 'var(--text-main)' }}>Stellar</span>
+                    <img src={logo} alt="Stellar Academy" style={{ height: '32px', width: 'auto' }} />
                 </div>
-                <button onClick={() => setIsSidebarOpen(true)} style={{ color: 'var(--text-main)' }}>
-                    <Menu size={24} />
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <button onClick={handleLogout} style={{ color: 'var(--danger)', display: 'flex', alignItems: 'center' }} title="Logout">
+                        <LogOut size={20} />
+                    </button>
+                    <button onClick={() => setIsSidebarOpen(true)} style={{ color: 'var(--text-main)', display: 'flex', alignItems: 'center' }}>
+                        <Menu size={24} />
+                    </button>
+                </div>
             </div>
 
             {/* Sidebar Overlay */}
@@ -96,13 +99,7 @@ const Layout = () => {
             {/* Sidebar */}
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="brand">
-                    <div className="brand-icon">
-                        <BookOpen size={20} color="white" />
-                    </div>
-                    <div>
-                        <h1 className="brand-text">Stellar</h1>
-                        <p style={{ fontSize: '0.75rem', opacity: 0.7 }}>Edutech Solutions</p>
-                    </div>
+                    <img src={logo} alt="Stellar Academy" style={{ height: '40px', width: 'auto' }} />
                     {/* Close button for mobile inside sidebar */}
                     <button
                         onClick={() => setIsSidebarOpen(false)}
@@ -130,6 +127,7 @@ const Layout = () => {
                             <NavItem to="/admin/requests" icon={FileText} label="Requests" />
                             <NavItem to="/admin/notices" icon={Bell} label="Notices" />
                             <NavItem to="/admin/reports" icon={FileText} label="Reports" />
+                            <NavItem to="/admin/profile" icon={Users} label="Profile" />
                         </>
                     )}
                 </nav>

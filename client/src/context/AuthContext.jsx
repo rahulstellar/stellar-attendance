@@ -63,7 +63,8 @@ export const AuthProvider = ({ children }) => {
             return true;
         } catch (error) {
             console.error('Login error:', error);
-            return false;
+            const message = error.response?.data?.message || error.message || 'Login failed';
+            throw new Error(message);
         }
     };
 

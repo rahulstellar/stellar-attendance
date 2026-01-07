@@ -1,11 +1,11 @@
-const Notice = require('../models/Notice');
+const noticeService = require('../services/noticeService');
 
 // @desc    Get all notices
 // @route   GET /api/notices
 // @access  Private
 const getNotices = async (req, res) => {
     try {
-        const notices = await Notice.find().sort({ createdAt: -1 });
+        const notices = await noticeService.getAllNotices();
         res.json(notices);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -19,9 +19,9 @@ const createNotice = async (req, res) => {
     try {
         const { content } = req.body;
 
-        const notice = await Notice.create({
+        const notice = await noticeService.createNotice({
             content,
-            createdBy: req.user._id
+            createdBy: req.user.id || req.user._id
         });
 
         res.status(201).json(notice);
@@ -35,10 +35,10 @@ const createNotice = async (req, res) => {
 // @access  Private/Admin
 const deleteNotice = async (req, res) => {
     try {
-        const notice = await Notice.findById(req.params.id);
+        const notice = await noticeService.findNoticeById(req.params.id);
 
         if (notice) {
-            await notice.deleteOne();
+            await noticeService.deleteNotice(req.params.id);
             res.json({ message: 'Notice removed' });
         } else {
             res.status(404).json({ message: 'Notice not found' });

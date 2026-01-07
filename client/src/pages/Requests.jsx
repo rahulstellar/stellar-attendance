@@ -99,7 +99,7 @@ const Requests = () => {
                                 <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '2rem' }}>No requests found.</p>
                             ) : (
                                 myRequests.slice().reverse().map((req) => (
-                                    <div key={req.id} style={{
+                                    <div key={req._id} style={{
                                         background: '#f8fafc',
                                         padding: '1rem',
                                         borderRadius: 'var(--radius-md)',
@@ -140,14 +140,14 @@ const Requests = () => {
                                                 {isAdmin && req.status === 'Pending' ? (
                                                     <>
                                                         <button
-                                                            onClick={() => updateRequestStatus(req.id, 'Approved')}
+                                                            onClick={() => updateRequestStatus(req._id, 'Approved')}
                                                             style={{ padding: '0.5rem', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', transition: 'background 0.2s' }}
                                                             title="Approve"
                                                         >
                                                             <Check size={18} />
                                                         </button>
                                                         <button
-                                                            onClick={() => updateRequestStatus(req.id, 'Denied')}
+                                                            onClick={() => updateRequestStatus(req._id, 'Denied')}
                                                             style={{ padding: '0.5rem', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', transition: 'background 0.2s' }}
                                                             title="Deny"
                                                         >

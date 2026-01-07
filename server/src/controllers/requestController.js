@@ -1,12 +1,16 @@
-const Request = require('../models/Request');
+const requestService = require('../services/requestService');
 
 // @desc    Get requests
 // @route   GET /api/requests
 // @access  Private
 const getRequests = async (req, res) => {
     try {
-        const query = req.user.role === 'admin' ? {} : { userId: req.user._id };
-        const requests = await Request.find(query).sort({ createdAt: -1 });
+        let requests;
+        if (req.user.role === 'admin') {
+            requests = await requestService.getAllRequests();
+        } else {
+            requests = await requestService.getRequestsByUser(req.user.id || req.user._id);
+        }
         res.json(requests);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -20,8 +24,8 @@ const createRequest = async (req, res) => {
     try {
         const { type, reason, dates } = req.body;
 
-        const request = await Request.create({
-            userId: req.user._id,
+        const request = await requestService.createRequest({
+            userId: req.user.id || req.user._id,
             username: req.user.username,
             name: req.user.name,
             type,
@@ -41,11 +45,10 @@ const createRequest = async (req, res) => {
 // @access  Private/Admin
 const updateRequest = async (req, res) => {
     try {
-        const request = await Request.findById(req.params.id);
+        const request = await requestService.findRequestById(req.params.id);
 
         if (request) {
-            request.status = req.body.status || request.status;
-            const updatedRequest = await request.save();
+            const updatedRequest = await requestService.updateRequestStatus(req.params.id, req.body.status || request.status);
             res.json(updatedRequest);
         } else {
             res.status(404).json({ message: 'Request not found' });
@@ -60,10 +63,11 @@ const updateRequest = async (req, res) => {
 // @access  Private
 const deleteRequest = async (req, res) => {
     try {
-        const request = await Request.findById(req.params.id);
+        const request = await requestService.findRequestById(req.params.id);
+        const userId = req.user.id || req.user._id;
 
-        if (request && request.userId.toString() === req.user._id.toString()) {
-            await request.deleteOne();
+        if (request && request.userId.toString() === userId.toString()) {
+            await requestService.deleteRequest(req.params.id);
             res.json({ message: 'Request removed' });
         } else {
             res.status(404).json({ message: 'Request not found' });

@@ -1,4 +1,4 @@
-const Attendance = require('../models/Attendance');
+const attendanceService = require('../services/attendanceService');
 const fs = require('fs');
 const path = require('path');
 
@@ -7,11 +7,28 @@ const path = require('path');
 // @access  Private
 const clockIn = async (req, res) => {
     try {
-        const { batch, topic, location } = req.body;
+        let { batch, topic, location } = req.body;
         const photo = req.file ? req.file.path : null;
 
-        const attendance = await Attendance.create({
-            userId: req.user._id,
+        // Parse location if it's a string (from FormData)
+        if (typeof location === 'string') {
+            try {
+                location = JSON.parse(location);
+            } catch (e) {
+                console.error('Error parsing location:', e);
+                location = null;
+            }
+        }
+
+        // Check if already clocked in (active session)
+        const activeSession = await attendanceService.findActiveSession(req.user.id || req.user._id);
+
+        if (activeSession) {
+            return res.status(400).json({ message: 'You already have an active session. Please clock out first.' });
+        }
+
+        const attendance = await attendanceService.createAttendance({
+            userId: req.user.id || req.user._id,
             username: req.user.username,
             name: req.user.name,
             batch: batch || req.user.batch,
@@ -33,20 +50,33 @@ const clockIn = async (req, res) => {
 // @access  Private
 const clockOut = async (req, res) => {
     try {
-        const { location } = req.body;
+        let { location } = req.body;
         const photo = req.file ? req.file.path : null;
 
-        const attendance = await Attendance.findById(req.params.id);
+        // Parse location if it's a string (from FormData)
+        if (typeof location === 'string') {
+            try {
+                location = JSON.parse(location);
+            } catch (e) {
+                console.error('Error parsing location:', e);
+                location = null;
+            }
+        }
 
-        if (attendance && attendance.userId.toString() === req.user._id.toString()) {
-            attendance.clockOutTime = new Date();
-            attendance.clockOutLocation = location;
-            attendance.clockOutPhoto = photo;
+        const attendance = await attendanceService.findAttendanceById(req.params.id);
+        const userId = req.user.id || req.user._id;
 
-            const updatedAttendance = await attendance.save();
+        if (attendance && attendance.userId.toString() === userId.toString()) {
+            const updates = {
+                clockOutTime: new Date(),
+                clockOutLocation: location,
+                clockOutPhoto: photo
+            };
+
+            const updatedAttendance = await attendanceService.updateAttendance(req.params.id, updates);
             res.json(updatedAttendance);
         } else {
-            res.status(404).json({ message: 'Attendance record not found' });
+            res.status(404).json({ message: 'Attendance record not found or unauthorized' });
         }
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -58,8 +88,12 @@ const clockOut = async (req, res) => {
 // @access  Private
 const getAttendance = async (req, res) => {
     try {
-        const query = req.user.role === 'admin' ? {} : { userId: req.user._id };
-        const attendance = await Attendance.find(query).sort({ createdAt: -1 });
+        let attendance;
+        if (req.user.role === 'admin') {
+            attendance = await attendanceService.getAllAttendance();
+        } else {
+            attendance = await attendanceService.getAttendanceByUser(req.user.id || req.user._id);
+        }
         res.json(attendance);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -71,19 +105,8 @@ const getAttendance = async (req, res) => {
 // @access  Private
 const getStats = async (req, res) => {
     try {
-        const query = req.user.role === 'admin' ? {} : { userId: req.user._id };
-        const attendance = await Attendance.find(query);
-
-        const stats = {
-            total: attendance.length,
-            present: attendance.filter(a => a.status === 'Present').length,
-            thisMonth: attendance.filter(a => {
-                const date = new Date(a.clockInTime);
-                const now = new Date();
-                return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-            }).length
-        };
-
+        const userId = req.user.role === 'admin' ? null : (req.user.id || req.user._id);
+        const stats = await attendanceService.getAttendanceStats(userId);
         res.json(stats);
     } catch (error) {
         res.status(500).json({ message: error.message });

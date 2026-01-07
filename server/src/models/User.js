@@ -27,6 +27,17 @@ const userSchema = new mongoose.Schema({
         unique: true,
         lowercase: true
     },
+    phone: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+    otp: {
+        type: String
+    },
+    otpExpire: {
+        type: Date
+    },
     role: {
         type: String,
         enum: ['admin', 'employee'],

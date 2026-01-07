@@ -21,11 +21,11 @@ const Statistics = () => {
         if (isAdmin) {
             // Admin statistics
             const todayAttendance = attendance.filter(a =>
-                new Date(a.timestamp).toDateString() === now.toDateString()
+                new Date(a.clockInTime).toDateString() === now.toDateString()
             );
 
             const thisWeekAttendance = attendance.filter(a =>
-                isWithinInterval(new Date(a.timestamp), { start: thisWeekStart, end: thisWeekEnd })
+                isWithinInterval(new Date(a.clockInTime), { start: thisWeekStart, end: thisWeekEnd })
             );
 
             const attendanceRate = employees.length > 0
@@ -37,7 +37,7 @@ const Statistics = () => {
             const weeklyTrend = weekDays.map(day => ({
                 day: format(day, 'EEE'),
                 count: attendance.filter(a =>
-                    new Date(a.timestamp).toDateString() === day.toDateString()
+                    new Date(a.clockInTime).toDateString() === day.toDateString()
                 ).length
             }));
 
@@ -62,7 +62,7 @@ const Statistics = () => {
             // Employee statistics
             const myAttendance = attendance.filter(a => a.username === user.username);
             const thisMonthAttendance = myAttendance.filter(a =>
-                isWithinInterval(new Date(a.timestamp), { start: thisMonthStart, end: thisMonthEnd })
+                isWithinInterval(new Date(a.clockInTime), { start: thisMonthStart, end: thisMonthEnd })
             );
 
             // Calculate average session duration
@@ -78,12 +78,12 @@ const Statistics = () => {
             const monthDays = eachDayOfInterval({ start: thisMonthStart, end: thisMonthEnd });
             const monthlyTrend = monthDays.slice(0, Math.min(monthDays.length, 15)).map(day => ({
                 day: format(day, 'dd'),
-                present: myAttendance.some(a => new Date(a.timestamp).toDateString() === day.toDateString()) ? 1 : 0
+                present: myAttendance.some(a => new Date(a.clockInTime).toDateString() === day.toDateString()) ? 1 : 0
             }));
 
             // Calculate streak
             let streak = 0;
-            const sortedDates = [...new Set(myAttendance.map(a => new Date(a.timestamp).toDateString()))].sort((a, b) => new Date(b) - new Date(a));
+            const sortedDates = [...new Set(myAttendance.map(a => new Date(a.clockInTime).toDateString()))].sort((a, b) => new Date(b) - new Date(a));
             for (let i = 0; i < sortedDates.length; i++) {
                 const currentDate = new Date(sortedDates[i]);
                 const expectedDate = new Date(now);

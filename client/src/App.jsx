@@ -13,6 +13,8 @@ import Statistics from './pages/Statistics';
 import AttendanceCalendar from './pages/AttendanceCalendar';
 import Layout from './components/Layout';
 import { ThemeProvider } from './context/ThemeContext';
+import ForgotPasswordOTP from './pages/ForgotPasswordOTP';
+import AdminProfile from './pages/AdminProfile';
 
 const ProtectedRoute = ({ children, role }) => {
   const { user } = useAuth();
@@ -27,6 +29,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+      <Route path="/forgot-password" element={!user ? <ForgotPasswordOTP /> : <Navigate to="/" />} />
 
       <Route path="/" element={
         <ProtectedRoute>
@@ -93,6 +96,11 @@ function AppRoutes() {
         <Route path="admin/statistics" element={
           <ProtectedRoute role="admin">
             <Statistics />
+          </ProtectedRoute>
+        } />
+        <Route path="admin/profile" element={
+          <ProtectedRoute role="admin">
+            <AdminProfile />
           </ProtectedRoute>
         } />
       </Route>

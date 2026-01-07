@@ -2,7 +2,8 @@ import axios from 'axios';
 
 // Create axios instance with base URL
 const API = axios.create({
-    baseURL: 'http://localhost:5000/api'
+    // Use local network IP so mobile devices can reach the backend
+    baseURL: 'http://192.168.68.101:5000/api'
 });
 
 // Add token to all requests
@@ -40,7 +41,17 @@ export const authAPI = {
     getMe: () =>
         API.get('/auth/me'),
     updatePassword: (currentPassword, newPassword) =>
-        API.put('/auth/update-password', { currentPassword, newPassword })
+        API.put('/auth/update-password', { currentPassword, newPassword }),
+    updateProfile: (data) =>
+        API.put('/auth/profile', data),
+    sendOtp: (email) =>
+        API.post('/auth/send-otp', { email }),
+    verifyOtp: (email, otp) =>
+        API.post('/auth/verify-otp', { email, otp }),
+    verifyOtpLogin: (email, otp) =>
+        API.post('/auth/verify-otp-login', { email, otp }),
+    resetPasswordWithOtp: (email, otp, newPassword) =>
+        API.post('/auth/reset-password-otp', { email, otp, newPassword })
 };
 
 // User endpoints

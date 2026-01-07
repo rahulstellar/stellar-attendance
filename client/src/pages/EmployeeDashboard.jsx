@@ -53,10 +53,58 @@ const EmployeeDashboard = () => {
 
     const getLocation = () => {
         return new Promise((resolve, reject) => {
-            if (!navigator.geolocation) reject('Geolocation not supported');
+            if (!navigator.geolocation) {
+                reject('Geolocation not supported by this browser.');
+                return;
+            }
+
+            // 1. Try High Accuracy first
+            console.log('Attempting High Accuracy Location...');
             navigator.geolocation.getCurrentPosition(
-                (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-                (err) => reject('Location access denied')
+                (pos) => {
+                    console.log('High Accuracy Success');
+                    resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                },
+                (err) => {
+                    console.warn('High Accuracy failed, trying Low Accuracy...', err.message);
+
+                    // 2. Fallback to Low Accuracy (better for indoors/weak GPS)
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            console.log('Low Accuracy Success');
+                            resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                        },
+                        (errFinal) => {
+                            let errorMessage = 'Location access denied.';
+                            switch (errFinal.code) {
+                                case errFinal.PERMISSION_DENIED:
+                                    errorMessage = 'User denied Geolocation. Please reset permissions in browser settings.';
+                                    break;
+                                case errFinal.POSITION_UNAVAILABLE:
+                                    errorMessage = 'Location signal weak or unavailable. Try moving outdoors.';
+                                    break;
+                                case errFinal.TIMEOUT:
+                                    errorMessage = 'Location request timed out. Please check your GPS settings.';
+                                    break;
+                                default:
+                                    errorMessage = 'An unknown error occurred fetching location.';
+                                    break;
+                            }
+                            console.error('Geolocation Final Error:', errFinal);
+                            reject(errorMessage);
+                        },
+                        {
+                            enableHighAccuracy: false, // Accept WiFi/Cell location
+                            timeout: 30000,           // Give it 30 seconds (very generous)
+                            maximumAge: Infinity      // Accept any cached location to avoid timeout
+                        }
+                    );
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 5000, // Short timeout for high accuracy before giving up
+                    maximumAge: 0
+                }
             );
         });
     };
@@ -68,10 +116,18 @@ const EmployeeDashboard = () => {
 
         try {
             await startCamera();
-            const loc = await getLocation();
-            setLocation(loc);
+            // Try to get location, but don't block if it fails
+            try {
+                const loc = await getLocation();
+                setLocation(loc);
+            } catch (locErr) {
+                console.warn('Location failed, proceeding without it:', locErr);
+                setLocation({ lat: 0, lng: 0, error: 'Location Unavailable' });
+                // Optional: set a warning notice if you want
+                // setError('Warning: Location could not be captured.');
+            }
         } catch (err) {
-            setError(err.toString());
+            setError('Camera access failed: ' + err.toString());
             setLoading(false);
             stopCamera();
             setShowCamera(false);
@@ -103,10 +159,15 @@ const EmployeeDashboard = () => {
 
         try {
             await startCamera();
-            const loc = await getLocation();
-            setLocation(loc);
+            try {
+                const loc = await getLocation();
+                setLocation(loc);
+            } catch (locErr) {
+                console.warn('Location failed, proceeding without it:', locErr);
+                setLocation({ lat: 0, lng: 0, error: 'Location Unavailable' });
+            }
         } catch (err) {
-            setError(err.toString());
+            setError('Camera access failed: ' + err.toString());
             setLoading(false);
             stopCamera();
             setShowCamera(false);
@@ -115,7 +176,7 @@ const EmployeeDashboard = () => {
 
     const confirmClockOut = () => {
         const photo = capturePhoto();
-        updateAttendance(activeSession.id, {
+        updateAttendance(activeSession._id, {
             clockOutTime: new Date().toISOString(),
             clockOutLocation: location,
             clockOutPhoto: photo

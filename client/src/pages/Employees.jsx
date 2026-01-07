@@ -21,21 +21,24 @@ const Employees = () => {
         setError('');
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
 
-        // Validation
+        try {
+            if (editingId) {
+                // Update existing employee
+                await updateEmployee(editingId, formData);
+            } else {
+                // Add new employee
+                await addEmployee(formData);
+            }
 
-        if (editingId) {
-            // Update existing employee
-            updateEmployee(editingId, formData);
-        } else {
-            // Add new employee
-            addEmployee(formData);
+            resetForm();
+        } catch (err) {
+            console.error('Failed to save employee:', err);
+            setError(err.response?.data?.message || 'Failed to save employee');
         }
-
-        resetForm();
     };
 
     const handleEdit = (employee) => {
@@ -43,15 +46,20 @@ const Employees = () => {
             name: employee.name,
             username: employee.username,
             password: employee.password,
-            email: employee.email
+            email: employee.email,
+            batch: employee.batch || 'Batch A' // Default if missing
         });
         setEditingId(employee._id);
         setShowForm(true);
     };
 
-    const handleDelete = (id) => {
+    const handleDelete = async (id) => {
         if (window.confirm('Are you sure you want to delete this employee?')) {
-            deleteEmployee(id);
+            try {
+                await deleteEmployee(id);
+            } catch (err) {
+                setError(err.response?.data?.message || 'Failed to delete employee');
+            }
         }
     };
 
@@ -122,6 +130,22 @@ const Employees = () => {
                                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                                 required
                             />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="label">
+                                <Users size={16} style={{ marginRight: '0.25rem' }} />
+                                Batch
+                            </label>
+                            <select
+                                className="input"
+                                value={formData.batch || 'Batch A'}
+                                onChange={(e) => setFormData({ ...formData, batch: e.target.value })}
+                            >
+                                <option value="Batch A">Batch A</option>
+                                <option value="Batch B">Batch B</option>
+                                <option value="Batch C">Batch C</option>
+                            </select>
                         </div>
 
                         <div className="form-group">
